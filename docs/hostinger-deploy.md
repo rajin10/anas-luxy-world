@@ -48,7 +48,8 @@ never uploads or replaces the SQLite database on routine deployments.
 
 ## SSH access status
 
-The provided short hostname could not be resolved from the current environment. A read-only SSH
-attempt to the old configured IP reached an SSH server but authentication was denied for the new
-Hostinger user. Verify the host/IP, port, and authorized public key in hPanel before merging; do
-not paste a private key or password into chat.
+A read-only SSH attempt to the externally reachable Hostinger endpoint provided for `u211110523`
+reached the SSH server, but public-key/password authentication was denied. GitHub Actions secret
+values cannot be read back for comparison; verify that the public key matching `SSH_PRIVATE_KEY`
+is authorized in hPanel, and keep the secret private. Do not paste a private key or password into
+chat.
