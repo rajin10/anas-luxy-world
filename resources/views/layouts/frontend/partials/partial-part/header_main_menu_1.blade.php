@@ -254,26 +254,26 @@
                                 class="{{ $__active ? 'active' : '' }}">{{ $mi->label }}</a></li>
                     @empty
                         {{-- Fallback default links when no menu is configured (or table absent) --}}
-                        <li><a href="{{ route('home') }}" class="{{ Request::is('/') ? 'active' : '' }}">Home</a></li>
-                        <li><a href="{{ route('product') }}" class="{{ Request::is('product*') ? 'active' : '' }}">Shop</a></li>
+                        <li><a href="{{ route('home') }}" class="{{ Request::is('/') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.home', [], 'bn') : 'Home' }}</a></li>
+                        <li><a href="{{ route('product') }}" class="{{ Request::is('product*') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.shop', [], 'bn') : 'Shop' }}</a></li>
                         <li><a href="{{ route('categories_all') }}"
-                                class="{{ Request::is('categories_all*') || Request::is('category/*') || Request::is('sub-category/*') || Request::is('mini-category/*') || Request::is('extra-category/*') ? 'active' : '' }}">Categories</a></li>
+                                class="{{ Request::is('categories_all*') || Request::is('category/*') || Request::is('sub-category/*') || Request::is('mini-category/*') || Request::is('extra-category/*') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.categories', [], 'bn') : 'Categories' }}</a></li>
                         <li><a href="{{ route('blogs') }}"
-                                class="{{ Request::is('blogs*') || Request::is('blog/*') ? 'active' : '' }}">Blog</a></li>
-                        <li><a href="{{ route('track') }}" class="{{ Request::is('track*') ? 'active' : '' }}">Track</a></li>
+                                class="{{ Request::is('blogs*') || Request::is('blog/*') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.blog', [], 'bn') : 'Blog' }}</a></li>
+                        <li><a href="{{ route('track') }}" class="{{ Request::is('track*') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.track', [], 'bn') : 'Track' }}</a></li>
                         <li><a href="{{ route('contact') }}"
-                                class="{{ Request::is('contact') ? 'active' : '' }}">Contact</a></li>
+                                class="{{ Request::is('contact') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.contact', [], 'bn') : 'Contact' }}</a></li>
                     @endforelse
 
                     @if (auth()->check() && auth()->user()->role_id != 1)
-                        <li><a href="{{ route('order') }}">Orders</a></li>
-                        <li><a href="{{ route('wishlist') }}">Wishlist</a></li>
+                        <li><a href="{{ route('order') }}">{{ request()->routeIs('home') ? __('homepage.nav.orders', [], 'bn') : 'Orders' }}</a></li>
+                        <li><a href="{{ route('wishlist') }}">{{ request()->routeIs('home') ? __('homepage.nav.wishlist', [], 'bn') : 'Wishlist' }}</a></li>
                         <li><a href="{{ route('dashboard') }}"
-                                class="{{ Request::is('dashboard') ? 'active' : '' }}">Account</a></li>
+                                class="{{ Request::is('dashboard') ? 'active' : '' }}">{{ request()->routeIs('home') ? __('homepage.nav.account', [], 'bn') : 'Account' }}</a></li>
                     @endif
 
                     @if (auth()->check() && auth()->user()->role_id == 1)
-                        <li><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li><a href="{{ route('admin.dashboard') }}">{{ request()->routeIs('home') ? __('homepage.nav.dashboard', [], 'bn') : 'Dashboard' }}</a></li>
                     @endif
 
                     @foreach (App\Models\Page::where('position', 0)->where('status', 1)->get() as $page)

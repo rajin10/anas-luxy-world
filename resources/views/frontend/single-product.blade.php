@@ -89,6 +89,8 @@
     $shippingText = filled($product->shipping_concierge) ? $product->shipping_concierge : setting('PRODUCT_SHIPPING_TEXT');
     $warrantyText = filled($product->warranty_returns) ? $product->warranty_returns : setting('PRODUCT_WARRANTY_TEXT');
     $specs = $product->specs;
+    $whatsappMessage = 'আসসালামু আলাইকুম, আমি '.$product->title.' পণ্যটি অর্ডার করতে চাই। দাম: '.$currency.' '.number_format((float) $finalPrice).'.';
+    $whatsappOrderUrl = 'https://wa.me/8801632262346?text='.rawurlencode($whatsappMessage);
 @endphp
 
 @section('content')
@@ -250,6 +252,9 @@ body {
 }
 .btn-dark { background: var(--deep-black); color: #fff; }
 .btn-gold { background: var(--accent-color); color: #000; }
+.btn-whatsapp { background: #25D366; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.btn-whatsapp:hover { background: #1ebe5d; color: #fff; }
+.btn-whatsapp i { font-size: 18px; letter-spacing: 0; }
 .btn-lux:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.12); opacity: 0.92; }
 .btn-lux:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
@@ -480,7 +485,7 @@ body {
 <div class="boutique-wrapper">
     <div class="gallery-column">
         <div class="featured-stage" id="featuredStage" onclick="openLightboxSrc(stageVisibleSrc())">
-            <span class="stage-badge">{{ $product->is_shown_on_homepage ? 'Bestseller' : $firstCategory }}</span>
+            <span class="stage-badge">{{ $product->is_shown_on_homepage ? 'Featured' : $firstCategory }}</span>
             <img id="featuredImg" src="{{ $mainImage }}" alt="{{ $product->title }}" decoding="async" fetchpriority="high">
             <img id="featuredPeek" class="featured-peek" src="{{ $mainImage }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
         </div>
@@ -575,7 +580,11 @@ body {
 
         <div class="action-group">
             <button type="button" class="btn-lux btn-dark" id="addToCartBtn" onclick="addToCart()" {{ $inStock ? '' : 'disabled' }}>Add To Cart</button>
-            <button type="button" class="btn-lux btn-gold" id="buyNowBtn" onclick="buyNow()" {{ $inStock ? '' : 'disabled' }}>Buy It Now</button>
+            <button type="button" class="btn-lux btn-gold" id="buyNowBtn" onclick="buyNow()" {{ $inStock ? '' : 'disabled' }}>সরাসরি অর্ডার করুন</button>
+            <a class="btn-lux btn-whatsapp" href="{{ $whatsappOrderUrl }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ মেসেজ করে অর্ডার করুন">
+                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                <span>WhatsApp-এ মেসেজ করুন</span>
+            </a>
         </div>
 
         @if (count($trustBadges))
@@ -592,7 +601,7 @@ body {
         <div class="luxe-accordion">
             @if (!empty($product->short_description))
                 <details open>
-                    <summary>The Design Story</summary>
+                    <summary>About this Product</summary>
                     <div class="details-content">{!! $product->short_description !!}</div>
                 </details>
             @endif

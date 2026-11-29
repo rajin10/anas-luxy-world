@@ -10,7 +10,3 @@
 </IfModule>
 # php -- END cPanel-generated handler, do not edit
 
-# DO NOT REMOVE THIS LINE AND THE LINES BELOW IPALLOWID:tKbW5pWCZO
-allow from 127.0.0.1
-# DO NOT REMOVE THIS LINE AND THE LINES ABOVE tKbW5pWCZO:IPALLOWID
-

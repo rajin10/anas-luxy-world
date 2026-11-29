@@ -1,20 +1,25 @@
 <?php
 
+use App\Models\Blog;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
+use Illuminate\Support\Facades\DB;
 
 it('full DatabaseSeeder populates a coherent storefront', function () {
     $this->seed(DatabaseSeeder::class);
 
-    expect(Setting::where('name', 'logo')->value('value'))->toBe('logo.svg');
-    expect(Product::count())->toBeGreaterThanOrEqual(40);
-    expect(Order::count())->toBeGreaterThanOrEqual(30);
-    expect(User::count())->toBeGreaterThan(25); // admin + vendors + 25 customers
-    expect(\Illuminate\Support\Facades\DB::table('category_product')->count())->toBeGreaterThan(0);
+    expect(Setting::where('name', 'logo')->value('value'))->toBe('uliabazar-logo.png');
+    expect(Product::count())->toBe(5);
+    expect(Category::count())->toBe(5);
+    expect(Blog::count())->toBe(5);
+    expect(Order::count())->toBe(0);
+    expect(User::count())->toBeGreaterThan(0);
+    expect(DB::table('category_product')->count())->toBeGreaterThan(0);
 });
 
 it('DemoDataSeeder skips demo data in production', function () {

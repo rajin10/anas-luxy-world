@@ -63,13 +63,15 @@ class MobileMenu
 
     private static function defaultLinks(): array
     {
+        $isHome = request()->routeIs('home');
+
         return [
-            ['key' => 'home', 'label' => 'Home', 'visible' => true],
-            ['key' => 'shop', 'label' => 'Shop', 'visible' => true],
-            ['key' => 'categories', 'label' => 'Categories', 'visible' => true],
-            ['key' => 'blog', 'label' => 'Blog', 'visible' => true],
-            ['key' => 'track', 'label' => 'Track Order', 'visible' => true],
-            ['key' => 'contact', 'label' => 'Contact', 'visible' => true],
+            ['key' => 'home', 'label' => $isHome ? __('homepage.nav.home', [], 'bn') : 'Home', 'visible' => true],
+            ['key' => 'shop', 'label' => $isHome ? __('homepage.nav.shop', [], 'bn') : 'Shop', 'visible' => true],
+            ['key' => 'categories', 'label' => $isHome ? __('homepage.nav.categories', [], 'bn') : 'Categories', 'visible' => true],
+            ['key' => 'blog', 'label' => $isHome ? __('homepage.nav.blog', [], 'bn') : 'Blog', 'visible' => true],
+            ['key' => 'track', 'label' => $isHome ? __('homepage.nav.track', [], 'bn') : 'Track Order', 'visible' => true],
+            ['key' => 'contact', 'label' => $isHome ? __('homepage.nav.contact', [], 'bn') : 'Contact', 'visible' => true],
         ];
     }
 }

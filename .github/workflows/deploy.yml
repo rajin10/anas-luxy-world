@@ -1,121 +1,126 @@
-name: Deploy to Production
+name: Deploy Ulia Bazar to Hostinger
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
-    name: Build & Deploy
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
     env:
-      SSH_OPTS: >-
-        -o BatchMode=yes
-        -o StrictHostKeyChecking=accept-new
-        -o ConnectTimeout=20
-        -o ServerAliveInterval=15
-        -o ServerAliveCountMax=4
-      SSH_HOST: ${{ secrets.SSH_HOST || '92.112.182.65' }}
-      SSH_USER: ${{ secrets.SSH_USER || 'u562520413' }}
-      SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
-      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/home/u562520413/domains/anasluxyworld.com/public_html' }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
 
     steps:
-      - name: Checkout code
+      - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: "npm"
+          cache: npm
 
-      - name: Install JS dependencies
-        run: npm ci
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
 
-      - name: Build assets
-        run: npm run build
-
-      - name: Validate deployment secrets
+      - name: Validate deployment configuration
         shell: bash
         run: |
           for name in SSH_HOST SSH_USER SSH_PORT DEPLOY_PATH SSH_PRIVATE_KEY; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing required secret: $name"
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
               exit 1
             fi
           done
-          echo "Deploy path resolved to: ${DEPLOY_PATH}"
 
-      - name: Setup SSH key
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ ]] || (( SSH_PORT < 1 || SSH_PORT > 65535 )); then
+            echo "::error::SSH_PORT must be a valid TCP port."
+            exit 1
+          fi
+
+          if [[ ! "$DEPLOY_PATH" =~ ^/home/[a-zA-Z0-9._-]+/domains/rajin\.deshmaya\.com/public_html$ ]]; then
+            echo "::error::DEPLOY_PATH must point to rajin.deshmaya.com's public_html directory."
+            exit 1
+          fi
+
+      - name: Configure SSH
         shell: bash
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-          for i in 1 2 3 4 5; do
-            if ssh-keyscan -T 10 -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null; then
-              break
+          for attempt in 1 2 3 4 5; do
+            if ssh-keyscan -T 10 -H -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null; then
+              chmod 600 ~/.ssh/known_hosts
+              exit 0
             fi
-            echo "ssh-keyscan attempt $i failed, retrying..."
-            sleep $((i * 3))
+            sleep $((attempt * 3))
           done
-          true
 
-      - name: Update code on server
+          echo "::error::Could not obtain the SSH host key. Check SSH_HOST and SSH_PORT."
+          exit 1
+
+      - name: Create deployment directory
         shell: bash
         run: |
-          repo_url="git@github.com:rajin10/eureka.git"
-          remote_cmd="cd '$DEPLOY_PATH' && \
-            (git remote set-url origin '$repo_url' 2>/dev/null || git remote add origin '$repo_url') && \
-            timeout 150 git -c core.sshCommand='ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15' fetch origin && \
-            git reset --hard origin/main"
+          ssh -i ~/.ssh/deploy_key \
+            -p "$SSH_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 \
+            "$SSH_USER@$SSH_HOST" \
+            "mkdir -p '$DEPLOY_PATH'"
 
-          n=0
-          until ssh $SSH_OPTS -i ~/.ssh/deploy_key -p "$SSH_PORT" \
-                  "$SSH_USER@$SSH_HOST" "$remote_cmd"; do
-            n=$((n + 1))
-            if [ "$n" -ge 5 ]; then
-              echo "::error::Failed to update code on server after $n attempts."
-              exit 1
-            fi
-            echo "Attempt $n failed, retrying in $((n * 10))s..."
-            sleep $((n * 10))
-          done
-
-      - name: Upload built assets
+      - name: Sync application code while preserving live data
         shell: bash
         run: |
-          n=0
-          until rsync -az --delete \
-                  -e "ssh $SSH_OPTS -i ~/.ssh/deploy_key -p $SSH_PORT" \
-                  public/build/ \
-                  "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/public/build/"; do
-            n=$((n + 1))
-            if [ "$n" -ge 5 ]; then
-              echo "::error::Failed to upload built assets after $n attempts."
-              exit 1
-            fi
-            echo "Attempt $n failed, retrying in $((n * 10))s..."
-            sleep $((n * 10))
-          done
+          rsync -az --delete \
+            --exclude='/.env' \
+            --exclude='/.git/' \
+            --exclude='/vendor/' \
+            --exclude='/node_modules/' \
+            --exclude='/storage/***' \
+            --exclude='/public/storage' \
+            --exclude='/public/uploads/***' \
+            --exclude='/public/build/***' \
+            --exclude='/public/hot' \
+            --exclude='/public/error_log' \
+            --exclude='/error_log' \
+            --exclude='/database/*.sqlite*' \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
-      - name: Run post-deploy script
+          rsync -az --ignore-existing \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
+            public/uploads/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/public/uploads/"
+
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
+            public/build/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/public/build/"
+
+      - name: Run post-deploy checks
         shell: bash
         run: |
-          n=0
-          until ssh $SSH_OPTS -i ~/.ssh/deploy_key -p "$SSH_PORT" \
-                  "$SSH_USER@$SSH_HOST" \
-                  "cd '$DEPLOY_PATH' && bash scripts/deploy.sh"; do
-            n=$((n + 1))
-            if [ "$n" -ge 5 ]; then
-              echo "::error::Post-deploy script failed after $n attempts."
-              exit 1
-            fi
-            echo "Attempt $n failed, retrying in $((n * 10))s..."
-            sleep $((n * 10))
-          done
+          ssh -i ~/.ssh/deploy_key \
+            -p "$SSH_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 \
+            "$SSH_USER@$SSH_HOST" \
+            "cd '$DEPLOY_PATH' && bash scripts/deploy.sh"

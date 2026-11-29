@@ -74,7 +74,18 @@ php artisan migrate
 
 # 4. Storage symlink for uploaded media
 php artisan storage:link
+
+# Seed the Ulia Bazar catalog, current homepage banner, pages, and demo blog posts
+php artisan db:seed
 ```
+
+The local demo seeders read product photos and the homepage banner from `public/storage/product-in`.
+They create five grocery products, Bengali categories, and five editable Bengali demo blog posts
+using those product images. Demo prices are approximate; verify prices and availability before
+live sales. Replace the clearly marked sample blog copy with your final content before publishing.
+
+For production deployment to Hostinger, including the one-time transfer of the local SQLite
+database without committing it to Git, follow [the deployment guide](docs/hostinger-deploy.md).
 
 ---
 

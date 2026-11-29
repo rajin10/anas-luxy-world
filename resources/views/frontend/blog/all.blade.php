@@ -385,6 +385,7 @@
         @php $featured = $blogs->first(); $rest = $blogs->skip(1); @endphp
 
         {{-- FEATURED POST --}}
+        @php($featuredAvatar = optional($featured->user)->avatar)
         <a href="{{ route('blog.show', ['blog' => $featured->id]) }}" class="bl-featured">
             <div class="bl-featured-img-wrap">
                 <span class="bl-featured-badge">Featured</span>
@@ -393,7 +394,7 @@
             <div class="bl-featured-body">
                 <div class="bl-featured-author">
                     <img class="bl-author-avatar"
-                         src="{{ asset('uploads/admin/' . optional($featured->user)->avatar) }}"
+                         src="{{ asset($featuredAvatar && $featuredAvatar !== 'default.png' ? 'uploads/admin/' . $featuredAvatar : 'default/default.png') }}"
                          alt="{{ optional($featured->user)->name }}"
                          onerror="this.style.background='#eee';this.style.visibility='hidden'">
                     <div>
@@ -417,6 +418,7 @@
             <p class="bl-section-title">More Articles</p>
             <div class="bl-grid">
                 @foreach($rest as $blog)
+                @php($blogAvatar = optional($blog->user)->avatar)
                 <a href="{{ route('blog.show', ['blog' => $blog->id]) }}" class="bl-card">
                     <div class="bl-card-img-wrap">
                         <img src="{{ asset('uploads/blogs/' . $blog->thumbnail) }}" alt="{{ $blog->title }}">
@@ -424,7 +426,7 @@
                     <div class="bl-card-body">
                         <div class="bl-card-author">
                             <img class="bl-card-avatar"
-                                 src="{{ asset('uploads/admin/' . optional($blog->user)->avatar) }}"
+                                 src="{{ asset($blogAvatar && $blogAvatar !== 'default.png' ? 'uploads/admin/' . $blogAvatar : 'default/default.png') }}"
                                  alt="{{ optional($blog->user)->name }}"
                                  onerror="this.style.background='#eee';this.style.visibility='hidden'">
                             <div class="bl-card-author-info">
