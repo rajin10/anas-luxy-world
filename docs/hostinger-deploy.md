@@ -5,9 +5,8 @@ never uploads or replaces the SQLite database on routine deployments.
 
 ## One-time Hostinger setup
 
-1. In hPanel, enable SSH and note the externally reachable SSH host/IP and port. The shell prompt
-   name `sg-nme-web1515` did not resolve from the GitHub/local deployment environment; use the
-   SSH host shown in hPanel instead.
+1. In hPanel, enable SSH and note the externally reachable SSH host/IP and port. Use the external
+   host/IP in GitHub Actions; a local SSH alias only works on the machine where it is configured.
 2. Add the public half of the deployment SSH key to this Hostinger account. Keep the private key
    only in GitHub Actions secrets.
 3. Configure the GitHub Actions secrets:
@@ -27,7 +26,7 @@ never uploads or replaces the SQLite database on routine deployments.
 5. From a trusted local machine with SSH access, transfer the current local database once:
 
    ```powershell
-   .\scripts\upload-hostinger-sqlite.ps1 -SshHost <hPanel-SSH-host> -SshPort <hPanel-SSH-port>
+   .\scripts\upload-hostinger-sqlite.ps1 -SshHost <hPanel-SSH-host> -SshPort <hPanel-SSH-port> -SshIdentityFile "$env:USERPROFILE\.ssh\<private-key-file>"
    ```
 
    The script refuses to overwrite an existing database, stores the file outside `public_html`,
@@ -48,8 +47,14 @@ never uploads or replaces the SQLite database on routine deployments.
 
 ## SSH access status
 
-A read-only SSH attempt to the externally reachable Hostinger endpoint provided for `u211110523`
-reached the SSH server, but public-key/password authentication was denied. GitHub Actions secret
-values cannot be read back for comparison; verify that the public key matching `SSH_PRIVATE_KEY`
-is authorized in hPanel, and keep the secret private. Do not paste a private key or password into
-chat.
+SSH access from this machine succeeds with an explicitly selected local key. Hostinger PHP 8.5,
+`pdo_sqlite`, and Composer are available. The local SQLite snapshot was SHA-256 verified at the
+private destination, and `public_html/.env` was created with a fresh production key and mode 600.
+The `.env` URL returned HTTP 403 after adding an access-denial rule. The application code is not
+deployed until the PR is merged. GitHub Actions secret values cannot be read back; confirm
+`SSH_PRIVATE_KEY` matches the locally verified key before merging. Never paste a private key or
+password into chat.
+
+The current `.env.example` contains placeholders only. Because earlier credential values were
+committed in repository history, rotate/revoke them at the service where they were used; editing
+the current file does not erase historical copies.
