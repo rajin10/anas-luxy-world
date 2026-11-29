@@ -37,7 +37,7 @@
     <div class="alw-ambient-glow" aria-hidden="true"></div>
 
     <div class="alw-menu-inner">
-        <nav aria-label="Mobile primary">
+        <nav aria-label="{{ request()->routeIs('home') ? __('homepage.nav.categories', [], 'bn') : 'Mobile primary' }}">
             <ul class="alw-menu-links">
                 @foreach ($mmLinks as $link)
                     @continue(! $link['visible'])
@@ -52,7 +52,14 @@
                                     <div class="alw-cat-panel-inner">
                                         <ul class="alw-cat-list">
                                             @foreach ($mmCats as $cat)
-                                                <li><a href="{{ route('category.product', $cat->slug) }}">{{ $cat->name }}</a></li>
+                                                @php
+                                                    $categoryTranslationKey = 'homepage.categories.' . $cat->slug;
+                                                    $categoryLabel = request()->routeIs('home')
+                                                        && \Illuminate\Support\Facades\Lang::has($categoryTranslationKey, 'bn')
+                                                            ? __($categoryTranslationKey, [], 'bn')
+                                                            : $cat->name;
+                                                @endphp
+                                                <li><a href="{{ route('category.product', $cat->slug) }}">{{ $categoryLabel }}</a></li>
                                             @endforeach
                                         </ul>
                                     </div>
@@ -68,7 +75,7 @@
 
         @if ($mmSocials->isNotEmpty())
             <div class="alw-menu-lower">
-                <p class="alw-menu-section-label">Get in Touch</p>
+                <p class="alw-menu-section-label">{{ request()->routeIs('home') ? __('homepage.footer.get_in_touch', [], 'bn') : 'Get in Touch' }}</p>
                 <div class="alw-icon-row">
                     @foreach ($mmSocials as $social)
                         <a class="alw-icon-chip" href="{{ $social['url'] }}" @if (! str_starts_with($social['url'], 'tel:')) target="_blank" rel="noopener" @endif>

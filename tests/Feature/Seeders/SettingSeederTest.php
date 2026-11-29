@@ -8,7 +8,7 @@ use Database\Seeders\SettingSeeder;
 it('seeds logo and currency settings', function () {
     $this->seed(SettingSeeder::class);
 
-    expect(Setting::where('name', 'logo')->value('value'))->toBe('logo.svg');
+    expect(Setting::where('name', 'logo')->value('value'))->toBe('uliabazar-logo.png');
     expect(Setting::where('name', 'CURRENCY_CODE_MIN')->value('value'))->not->toBeNull();
     expect(Setting::where('name', 'TOP_HEADER_STYLE')->value('value'))->toBe('1');
 });

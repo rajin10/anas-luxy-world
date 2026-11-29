@@ -65,7 +65,7 @@
 @endpush
 
 
-<section class="hero-area">
+<section class="hero-area {{ $sliders->contains('image', 'uliabazar-home-banner.jpg') ? 'brand-banner-area' : '' }}">
     <style>
         /* container */
         .hero-area .container {
@@ -273,6 +273,25 @@
             height: 91vh !important;
             object-fit: cover !important;
         }
+
+        .hero-slider .slider .brand-banner-slide img {
+            height: auto !important;
+            object-fit: contain !important;
+            transform: none !important;
+        }
+
+        .hero-slider .slider .brand-banner-slide::after {
+            display: none;
+        }
+
+        .brand-banner-area,
+        .brand-banner-area .hero-row,
+        .brand-banner-area .hero-slider,
+        .brand-banner-area .slideshow,
+        .brand-banner-area .slider {
+            height: auto !important;
+            min-height: 0 !important;
+        }
     </style>
 
     <div class="container">
@@ -283,9 +302,10 @@
                 <div class="slideshow">
                     <div class="slider slick-slides">
                         @foreach ($sliders as $slider)
-                            <div>
+                            <div class="{{ $slider->image === 'uliabazar-home-banner.jpg' ? 'brand-banner-slide' : '' }}">
                                 <a href="{{ $slider->url }}">
-                                    <img src="{{ asset('uploads/slider/' . $slider->image) }}" alt="Slider Image" />
+                                    <img src="{{ asset('uploads/slider/' . $slider->image) }}"
+                                        alt="{{ $slider->image === 'uliabazar-home-banner.jpg' ? __('homepage.home.banner_alt', [], 'bn') : 'Slider Image' }}" />
                                 </a>
                             </div>
                         @endforeach

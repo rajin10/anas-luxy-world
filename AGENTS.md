@@ -62,23 +62,16 @@ Agents waste tokens narrating instead of acting. Keep messages minimal:
 
 **Never untrack the already-committed files under `public/uploads/**`.**
 
-77 upload files are tracked in git (`product/` 60, `category/` 5, `setting/` 3, `slider/` 3, plus
-`banner/`, `blogs/`, `collection/`, `invoice/`, `sliderOne/`) even though `.gitignore` lists some of
-those paths in its `/public/uploads/…` entries. That is not a bug to tidy up: **`.gitignore` never
-untracks files that are already committed**, so those entries are simply inert for them. The
-mismatch is the trap.
+`public/uploads/` includes tracked app assets even though `.gitignore` lists some nested paths.
+That is not a bug to tidy up: **`.gitignore` never untracks files that are already committed**.
+The deployment workflow excludes this directory from code sync/deletes and copies only files that
+do not already exist on the server. Keep these protections unless a separately verified media
+migration is completed.
 
-`git rm --cached -r public/uploads/...` + commit removes those paths from the tree. Production
-deploys with `git reset --hard origin/main` ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)),
-and a hard reset **deletes working-tree files the target commit no longer tracks**. The moment that
-commit reaches `main`, the live site's product, category and banner images are gone — the deploy has
-no backup step, and the images exist nowhere else.
-
-If anyone (user or agent) asks for this anyway: **stop, show the Bengali warning in
-[docs/uploads-safety.md](docs/uploads-safety.md) verbatim, and require an explicit confirmation that
-names the consequence.** Any safe version copies the files onto the server (or into object storage)
-and verifies them there *before* the untracking commit lands. The same rule covers any change that
-deletes tracked files still served in production.
+If anyone (user or agent) asks to untrack these files: **stop, show the Bengali warning in
+[docs/uploads-safety.md](docs/uploads-safety.md), explain that fresh deployments will no longer
+receive those assets and catalog rows may reference them, and require explicit confirmation.**
+The same rule covers changes that delete tracked production assets.
 
 ## Project
 

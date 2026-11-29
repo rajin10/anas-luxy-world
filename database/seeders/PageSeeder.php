@@ -19,58 +19,42 @@ class PageSeeder extends Seeder
         $pages = [
             [
                 'name' => 'about',
-                'title' => 'About Us',
+                'title' => 'আমাদের সম্পর্কে',
                 'position' => 1,
                 'body' => <<<'HTML'
-<h1>About Us</h1>
-<p>Welcome to AnasLuxyWorld — your destination for premium cozy lighting crafted to elevate your space with elegance and warmth.</p>
-<p>We curate a hand-picked collection of lamps, fixtures, and accent lighting designed to transform any room into a warm, inviting retreat. Every product is selected for quality, durability, and timeless style.</p>
-<p>Have a question? Visit our <a href="/contact/form">contact page</a> and our team will be happy to help.</p>
+<h1>উলিয়া বাজারে স্বাগতম</h1>
+<p>উলিয়া বাজারে দৈনন্দিন বাজারের প্রয়োজনীয় পণ্য সহজে খুঁজে পাওয়ার জন্য আমরা কাজ করছি। মধু, ঘি, রান্নার তেল, খেজুর ও বাদামের মতো পণ্য এক জায়গায় দেখুন।</p>
+<p>পণ্যের প্যাকেটের তথ্য, দাম ও প্রাপ্যতা অর্ডারের আগে যাচাই করুন। কোনো প্রশ্ন থাকলে আমাদের <a href="/contact/form">যোগাযোগ পাতায়</a> বার্তা দিন।</p>
 HTML,
             ],
             [
                 'name' => 'privacy-policy',
-                'title' => 'Privacy Policy',
+                'title' => 'গোপনীয়তা নীতি',
                 'position' => 2,
                 'body' => <<<'HTML'
-<h1>Privacy Policy</h1>
-<p>This Privacy Policy explains how AnasLuxyWorld collects, uses, and protects the information you provide when you use our website.</p>
-<h3>Information We Collect</h3>
-<p>We collect information you provide directly — such as your name, email address, shipping address, and payment details — when you create an account or place an order.</p>
-<h3>How We Use Your Information</h3>
-<p>Your information is used to process orders, provide customer support, and improve your shopping experience. We never sell your personal data to third parties.</p>
-<h3>Contact</h3>
-<p>For any privacy-related questions, please reach out through our <a href="/contact/form">contact page</a>.</p>
+<h1>গোপনীয়তা নীতি</h1>
+<p>অর্ডার গ্রহণ, ডেলিভারি ও গ্রাহকসেবা দেওয়ার জন্য প্রয়োজনীয় তথ্য—যেমন নাম, ফোন নম্বর ও ঠিকানা—ব্যবহার করা হতে পারে।</p>
+<p>আপনার তথ্য সম্পর্কে কোনো প্রশ্ন বা অনুরোধ থাকলে আমাদের <a href="/contact/form">যোগাযোগ পাতায়</a> জানান। এই নমুনা নীতিমালা প্রকাশের আগে উলিয়া বাজারের প্রকৃত প্রক্রিয়া অনুযায়ী যাচাই করুন।</p>
 HTML,
             ],
             [
                 'name' => 'terms-and-conditions',
-                'title' => 'Terms & Conditions',
+                'title' => 'শর্তাবলি',
                 'position' => 3,
                 'body' => <<<'HTML'
-<h1>Terms &amp; Conditions</h1>
-<p>By accessing and using AnasLuxyWorld, you agree to the following terms and conditions.</p>
-<h3>Use of the Site</h3>
-<p>You agree to use this site for lawful purposes only and not to engage in any activity that disrupts or interferes with its operation.</p>
-<h3>Orders &amp; Pricing</h3>
-<p>All orders are subject to availability and confirmation of the order price. We reserve the right to refuse or cancel any order.</p>
-<h3>Changes to These Terms</h3>
-<p>We may update these terms from time to time. Continued use of the site constitutes acceptance of the revised terms.</p>
+<h1>শর্তাবলি</h1>
+<p>ওয়েবসাইটে প্রদর্শিত পণ্যের প্রাপ্যতা ও দাম অর্ডার নিশ্চিত করার সময় পুনরায় যাচাই করা হতে পারে। অর্ডার দেওয়ার আগে পণ্যের বিবরণ ও পরিমাণ দেখে নিন।</p>
+<p>এই নমুনা শর্তাবলি প্রকাশের আগে ডেলিভারি, অর্ডার বাতিল ও পেমেন্টের প্রকৃত নিয়ম অনুযায়ী সম্পাদনা করুন।</p>
 HTML,
             ],
             [
                 'name' => 'refund-policy',
-                'title' => 'Refund Policy',
+                'title' => 'ফেরত ও সমাধান নীতি',
                 'position' => 4,
                 'body' => <<<'HTML'
-<h1>Refund Policy</h1>
-<p>We want you to love your purchase. If you are not completely satisfied, our refund policy is here to help.</p>
-<h3>Returns</h3>
-<p>Items may be returned within 7 days of delivery, provided they are unused and in their original packaging.</p>
-<h3>Refunds</h3>
-<p>Once your return is received and inspected, an approved refund will be processed to your original payment method.</p>
-<h3>Questions</h3>
-<p>If you have any questions about a return or refund, please contact us through our <a href="/contact/form">contact page</a>.</p>
+<h1>ফেরত ও সমাধান নীতি</h1>
+<p>ভুল বা ক্ষতিগ্রস্ত পণ্য পেলে অর্ডারের তথ্যসহ দ্রুত আমাদের <a href="/contact/form">যোগাযোগ পাতায়</a> জানান, যাতে বিষয়টি যাচাই করে সহায়তা করা যায়।</p>
+<p>ফেরত, পরিবর্তন ও অর্থ ফেরতের নির্দিষ্ট শর্তাবলি উলিয়া বাজারের প্রকৃত ব্যবস্থার সঙ্গে মিলিয়ে প্রকাশের আগে যোগ করুন।</p>
 HTML,
             ],
         ];

@@ -18,14 +18,16 @@ class CheckoutController extends Controller
                     return $this->checkoutView($request);
                 }
                 notify()->warning('Your cart is empty.', 'Empty');
+
                 return back();
             }
 
             notify()->warning('You are not authorized for this action.', 'Unauthorized');
+
             return back();
         }
 
-        if (setting('GUEST_CHECKOUT') == 0) {
+        if ((string) setting('GUEST_CHECKOUT', '1') === '0') {
             return redirect()->route('login');
         }
 
@@ -34,6 +36,7 @@ class CheckoutController extends Controller
         }
 
         notify()->warning('Your cart is empty.', 'Empty');
+
         return back();
     }
 

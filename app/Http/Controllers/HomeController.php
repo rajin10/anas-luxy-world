@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
+use App\Models\Blog;
 use App\Models\Campaign;
 use App\Models\Category;
 use App\Models\Collection;
@@ -64,6 +65,7 @@ class HomeController extends Controller
         $i = 1;
 
         $products = Product::with(['reviews', 'brand', 'colors', 'categories'])->where('is_shown_on_homepage', true)->where('status', true)->latest('id')->take(12)->get();
+        $blogs = Blog::where('status', true)->latest('id')->take(5)->get();
         $randomProducts = Product::with(['brand', 'reviews'])->where('status', true)->where('reach', '>', '0')->orderBy('reach', 'DESC')->take('6')->get();
 
         $unproducts = Unproduct::where('status', 1)->inRandomOrder()->take(6)->get();
@@ -82,6 +84,7 @@ class HomeController extends Controller
             'collections',
             'shops',
             'products',
+            'blogs',
             'video',
             'randomProducts',
             'campaigns_product',

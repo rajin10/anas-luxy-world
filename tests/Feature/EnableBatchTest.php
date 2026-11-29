@@ -72,7 +72,7 @@ it('loads the category page as a clean product grid (E5)', function () {
         ->assertSee($product->title);
 });
 
-it('shows COD, bKash and Bank payment options at checkout (E1, E7)', function () {
+it('shows COD checkout and keeps unconfigured payment methods hidden (E1, E7)', function () {
     $this->withoutVite();
     test()->seed(SettingSeeder::class); // g_cod / g_bkash / g_bank => 'true'
     $product = enableBatchProduct();
@@ -87,8 +87,8 @@ it('shows COD, bKash and Bank payment options at checkout (E1, E7)', function ()
     $this->get('/checkout')
         ->assertOk()
         ->assertSee('value="Cash on Delivery"', false)
-        ->assertSee('value="Bkash"', false)
-        ->assertSee('value="Bank"', false);
+        ->assertDontSee('value="Bkash"', false)
+        ->assertDontSee('value="Bank"', false);
 });
 
 it('drives the storefront theme primary color from the admin Color setting (global color)', function () {

@@ -25,6 +25,7 @@
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
 
 
@@ -853,6 +854,17 @@
             }
         }
 
+        @media (max-width: 768px) {
+            .brand-banner-area .hero-slider,
+            .brand-banner-area .hero-slider .slider,
+            .brand-banner-area .hero-slider .slider img,
+            .brand-banner-area .slider,
+            .brand-banner-area .slider img {
+                height: auto !important;
+                max-height: none !important;
+            }
+        }
+
         /* ===== FULL WIDTH VIDEO SECTION ===== */
         .homepage-video-section,
         .video-section,
@@ -969,6 +981,202 @@
         .lux-products-grid {
             gap: 0 !important;
         }
+
+        .home-page,
+        .home-page .main-header,
+        .home-page .site-footer .lux-footer,
+        .home-page .alw-menu-overlay {
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+        }
+
+        .home-page .lux-section-title,
+        .home-page .lux-shop-header h1,
+        .home-page .lux-product-name,
+        .home-page .lux-video-card h2,
+        .home-page .lux-banner-content h2,
+        .home-page .lux-newsletter-inner h2 {
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .home-page .lux-section-title {
+            font-size: 21px;
+        }
+
+        .home-page .lux-shop-header {
+            padding: 36px 16px 26px;
+        }
+
+        .home-page .lux-shop-header p {
+            margin-bottom: 8px;
+            font-size: 14px;
+            letter-spacing: 0;
+        }
+
+        .home-page .lux-shop-header h1 {
+            font-size: clamp(24px, 4vw, 36px);
+            line-height: 1.3;
+        }
+
+        .home-page .lux-product-name {
+            max-width: 100%;
+            font-size: 17px !important;
+            line-height: 1.35;
+        }
+
+        .home-page .lux-newsletter-tag {
+            font-size: 13px;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .home-page .lux-newsletter-inner h2 {
+            font-size: clamp(23px, 3.5vw, 34px);
+            line-height: 1.35;
+        }
+
+        .home-page .lux-newsletter-inner > p {
+            font-size: 15px;
+        }
+
+        .lux-blog-section {
+            padding: 38px 24px 64px;
+            background: #f8f8f5;
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+        }
+
+        .lux-blog-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .lux-blog-section .lux-shop-header {
+            padding: 18px 16px 26px;
+            text-align: center;
+        }
+
+        .lux-blog-section .lux-shop-header h2 {
+            margin: 0;
+            color: #17231b;
+            font-size: clamp(24px, 4vw, 36px);
+            line-height: 1.3;
+        }
+
+        .lux-blog-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .lux-blog-card {
+            overflow: hidden;
+            color: #17231b;
+            text-decoration: none;
+            background: #fff;
+            border: 1px solid #e8e9e2;
+            border-radius: 14px;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .lux-blog-card:hover {
+            color: #17231b;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(27, 45, 31, .1);
+        }
+
+        .lux-blog-card-image {
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            background: #f1f1ec;
+        }
+
+        .lux-blog-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .lux-blog-card-body {
+            padding: 16px;
+        }
+
+        .lux-blog-card-body h3 {
+            display: -webkit-box;
+            min-height: 48px;
+            margin: 8px 0;
+            overflow: hidden;
+            color: #17231b;
+            font-size: 18px;
+            line-height: 1.4;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .lux-blog-card-body p {
+            display: -webkit-box;
+            min-height: 63px;
+            margin: 0 0 12px;
+            overflow: hidden;
+            color: #667067;
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+
+        .lux-blog-read-more {
+            color: #376b43;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .lux-blog-view-all {
+            display: table;
+            margin: 28px auto 0;
+            padding: 10px 22px;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+            background: #376b43;
+            border-radius: 999px;
+        }
+
+        .lux-blog-view-all:hover {
+            color: #fff;
+            background: #285535;
+        }
+
+        @media (max-width: 1024px) {
+            .lux-blog-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .lux-blog-section {
+                padding: 28px 16px 44px;
+            }
+
+            .lux-blog-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .lux-blog-card-body {
+                padding: 12px;
+            }
+
+            .lux-blog-card-body h3 {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .lux-blog-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 
     {{-- CATEGORY SECTION --}}
@@ -977,19 +1185,25 @@
 
             {{-- CATEGORY TITLE --}}
             <h3 class="lux-section-title text-center">
-                All Categories
+                {{ __('homepage.home.categories_heading', [], 'bn') }}
             </h3>
 
             <div class="lux-category-wrap">
 
                 @foreach ($categories as $category)
+                    @php
+                        $categoryTranslationKey = 'homepage.categories.' . $category->slug;
+                        $categoryLabel = \Illuminate\Support\Facades\Lang::has($categoryTranslationKey, 'bn')
+                            ? __($categoryTranslationKey, [], 'bn')
+                            : $category->name;
+                    @endphp
                     <a href="{{ route('category.product', $category->slug) }}" class="lux-cat-item">
 
                         <div class="lux-cat-img">
-                            <img src="{{ asset('uploads/category/' . $category->cover_photo) }}" alt="{{ $category->name }}">
+                            <img src="{{ asset('uploads/category/' . $category->cover_photo) }}" alt="{{ $categoryLabel }}">
                         </div>
 
-                        <span>{{ $category->name }}</span>
+                        <span>{{ $categoryLabel }}</span>
 
                     </a>
                 @endforeach
@@ -1005,16 +1219,42 @@
     @if (setting('LATEST_PRODUCT_STATUS') != 0 || setting('LATEST_PRODUCT_STATUS') == '')
         <section class="lux-products">
             <div class="lux-shop-header">
-                <p>Robot-Crafted 3D Art</p>
-                <h1>Cozy Lighting</h1>
+                <p>{{ __('homepage.home.products_eyebrow', [], 'bn') }}</p>
+                <h1>{{ __('homepage.home.products_heading', [], 'bn') }}</h1>
             </div>
             <div class=" px-4">
 
                 <div class="product-slider">
                     @foreach ($products as $product)
-                        <x-lux-product-card :product="$product" />
+                        <x-lux-product-card :product="$product" :home-locale="true" />
                     @endforeach
                 </div>
+            </div>
+        </section>
+    @endif
+
+    @if (isset($blogs) && $blogs->isNotEmpty())
+        <section class="lux-blog-section">
+            <div class="lux-blog-inner">
+                <div class="lux-shop-header">
+                    <p>{{ __('homepage.home.blogs_eyebrow', [], 'bn') }}</p>
+                    <h2>{{ __('homepage.home.blogs_heading', [], 'bn') }}</h2>
+                </div>
+                <div class="lux-blog-grid">
+                    @foreach ($blogs as $blog)
+                        <a class="lux-blog-card" href="{{ route('blog.show', ['blog' => $blog->id]) }}">
+                            <div class="lux-blog-card-image">
+                                <img src="{{ asset('uploads/blogs/' . $blog->thumbnail) }}" alt="{{ $blog->title }}" loading="lazy">
+                            </div>
+                            <div class="lux-blog-card-body">
+                                <h3>{{ $blog->title }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($blog->description), 135) }}</p>
+                                <span class="lux-blog-read-more">{{ __('homepage.home.blogs_read_more', [], 'bn') }} &rarr;</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+                <a class="lux-blog-view-all" href="{{ route('blogs') }}">{{ __('homepage.home.blogs_view_all', [], 'bn') }}</a>
             </div>
         </section>
     @endif
@@ -1038,8 +1278,8 @@
                     @endif
 
                     <div class="lux-video-buttons">
-                        <button type="button" class="lux-video-btn lux-video-btn-primary" onclick="luxPlayHomeVideo()">Watch Now</button>
-                        <button type="button" class="lux-video-btn lux-video-btn-secondary" onclick="window.location='{{ route('product') }}'">Learn More</button>
+                        <button type="button" class="lux-video-btn lux-video-btn-primary" onclick="luxPlayHomeVideo()">{{ __('homepage.home.watch_video', [], 'bn') }}</button>
+                        <button type="button" class="lux-video-btn lux-video-btn-secondary" onclick="window.location='{{ route('product') }}'">{{ __('homepage.home.learn_more', [], 'bn') }}</button>
                     </div>
                 </div>
             </div>
@@ -1059,14 +1299,14 @@
             <div class="lux-banner-showcase-inner">
                 @foreach ($banners as $banner)
                     <a href="{{ $banner->url ?: 'javascript:void(0)' }}" class="lux-banner-card">
-                        <img src="{{ asset('uploads/banner/' . $banner->image) }}" alt="Banner">
+                        <img src="{{ asset('uploads/banner/' . $banner->image) }}" alt="{{ __('homepage.home.banner_alt', [], 'bn') }}">
                         <div class="lux-banner-content">
-                            <div class="lux-banner-eyebrow">Premium Cozy Lighting</div>
-                            <h2>Make Every Corner Glow</h2>
-                            <span class="lux-banner-desc">Discover soft, elegant lighting crafted for modern homes and intimate spaces.</span>
+                            <div class="lux-banner-eyebrow">{{ __('homepage.home.banner_eyebrow', [], 'bn') }}</div>
+                            <h2>{{ __('homepage.home.banner_heading', [], 'bn') }}</h2>
+                            <span class="lux-banner-desc">{{ __('homepage.home.banner_description', [], 'bn') }}</span>
                             <div class="lux-banner-buttons">
-                                <button type="button" class="btn-primary-glow" onclick="window.location='{{ route('product') }}'">Shop Now</button>
-                                <button type="button" class="btn-ghost-white" onclick="window.location='{{ route('categories_all') }}'">Explore Collection</button>
+                                <button type="button" class="btn-primary-glow" onclick="window.location='{{ route('product') }}'">{{ __('homepage.home.shop_now', [], 'bn') }}</button>
+                                <button type="button" class="btn-ghost-white" onclick="window.location='{{ route('categories_all') }}'">{{ __('homepage.home.explore_collection', [], 'bn') }}</button>
                             </div>
                         </div>
                     </a>
@@ -1078,17 +1318,17 @@
     {{-- Premium Newsletter --}}
     <section class="lux-newsletter-section">
         <div class="lux-newsletter-inner">
-            <span class="lux-newsletter-tag">Join Our Community</span>
-            <h2>Transform Your Space</h2>
-            <p>Exclusive deals, styling tips, and the latest arrivals — delivered straight to your inbox.</p>
+            <span class="lux-newsletter-tag">{{ __('homepage.home.newsletter_tag', [], 'bn') }}</span>
+            <h2>{{ __('homepage.home.newsletter_heading', [], 'bn') }}</h2>
+            <p>{{ __('homepage.home.newsletter_description', [], 'bn') }}</p>
             <form id="subs" action="{{ route('subscription') }}" method="POST">
                 @csrf
                 <div class="lux-newsletter-form">
-                    <input type="email" name="email" class="lux-newsletter-input" placeholder="Your email address" required>
-                    <button type="submit" class="lux-newsletter-submit">Subscribe</button>
+                    <input type="email" name="email" class="lux-newsletter-input" placeholder="{{ __('homepage.home.email_placeholder', [], 'bn') }}" required>
+                    <button type="submit" class="lux-newsletter-submit">{{ __('homepage.home.subscribe', [], 'bn') }}</button>
                 </div>
             </form>
-            <p class="lux-newsletter-note">No spam, ever. Unsubscribe anytime.</p>
+            <p class="lux-newsletter-note">{{ __('homepage.home.newsletter_note', [], 'bn') }}</p>
         </div>
         <div class="lux-newsletter-bottom-line"></div>
     </section>
@@ -1198,6 +1438,8 @@
                         autoplay: true,
                         autoplaySpeed: 2500,
                         arrows: true,
+                        prevArrow: '<button type="button" class="slick-prev" aria-label="{{ __('homepage.nav.previous_products', [], 'bn') }}"></button>',
+                        nextArrow: '<button type="button" class="slick-next" aria-label="{{ __('homepage.nav.next_products', [], 'bn') }}"></button>',
                         dots: false,
                         speed: 600,
                         infinite: true,
@@ -1251,8 +1493,8 @@
                         if (response.alert != 'Congratulations') {
 
                             $.toast({
-                                heading: 'Warning',
-                                text: response.message,
+                                heading: '{{ __('homepage.card.warning', [], 'bn') }}',
+                                text: '{{ __('homepage.card.cart_failed', [], 'bn') }}',
                                 icon: 'warning',
                                 position: 'top-right',
                                 stack: false
@@ -1265,8 +1507,8 @@
                             $('span#total-cart-amount').text(response.subtotal);
 
                             $.toast({
-                                heading: 'Congratulations',
-                                text: response.message,
+                                heading: '{{ __('homepage.card.success', [], 'bn') }}',
+                                text: '{{ __('homepage.card.cart_added', [], 'bn') }}',
                                 icon: 'success',
                                 position: 'top-right',
                                 stack: false
@@ -1281,8 +1523,8 @@
                     },
                     error: function(xhr) {
                         $.toast({
-                            heading: xhr.status,
-                            text: xhr.responseJSON.message,
+                            heading: '{{ __('homepage.card.warning', [], 'bn') }}',
+                            text: '{{ __('homepage.card.cart_failed', [], 'bn') }}',
                             icon: 'error',
                             position: 'top-right',
                             stack: false
@@ -1310,8 +1552,8 @@
                         if (response.alert != 'Congratulations') {
 
                             $.toast({
-                                heading: 'Warning',
-                                text: response.message,
+                                heading: '{{ __('homepage.card.warning', [], 'bn') }}',
+                                text: '{{ __('homepage.footer.subscription_error', [], 'bn') }}',
                                 icon: 'warning',
                                 position: 'top-right',
                                 stack: false
@@ -1320,8 +1562,8 @@
                             $('span#total-cart-amount').text(response.subtotal);
 
                             $.toast({
-                                heading: 'Congratulations',
-                                text: response.message,
+                                heading: '{{ __('homepage.card.success', [], 'bn') }}',
+                                text: '{{ __('homepage.footer.subscription_success', [], 'bn') }}',
                                 icon: 'success',
                                 position: 'top-right',
                                 stack: false
@@ -1336,8 +1578,8 @@
                     },
                     error: function(xhr) {
                         $.toast({
-                            heading: xhr.status,
-                            text: xhr.responseJSON.message,
+                            heading: '{{ __('homepage.card.warning', [], 'bn') }}',
+                            text: '{{ __('homepage.footer.subscription_error', [], 'bn') }}',
                             icon: 'error',
                             position: 'top-right',
                             stack: false

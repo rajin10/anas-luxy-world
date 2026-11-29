@@ -125,34 +125,41 @@
 
                 {{-- Quick links --}}
                 <div class="footer-col">
-                    <h4>Quick Links</h4>
+                    <h4>{{ request()->routeIs('home') ? __('homepage.footer.quick_links', [], 'bn') : 'Quick Links' }}</h4>
                     <ul>
-                        <li><a href="{{ route('home') }}">Home</a></li>
-                        <li><a href="{{ route('product') }}">Shop All</a></li>
+                        <li><a href="{{ route('home') }}">{{ request()->routeIs('home') ? __('homepage.footer.home', [], 'bn') : 'Home' }}</a></li>
+                        <li><a href="{{ route('product') }}">{{ request()->routeIs('home') ? __('homepage.footer.all_products', [], 'bn') : 'Shop All' }}</a></li>
                         @foreach ($categories_f->take(3) as $cat)
-                            <li><a href="{{ route('category.product', $cat->slug) }}">{{ $cat->name }}</a></li>
+                            @php
+                                $categoryTranslationKey = 'homepage.categories.' . $cat->slug;
+                                $categoryLabel = request()->routeIs('home')
+                                    && \Illuminate\Support\Facades\Lang::has($categoryTranslationKey, 'bn')
+                                        ? __($categoryTranslationKey, [], 'bn')
+                                        : $cat->name;
+                            @endphp
+                            <li><a href="{{ route('category.product', $cat->slug) }}">{{ $categoryLabel }}</a></li>
                         @endforeach
-                        <li><a href="{{ route('wishlist') }}">Wishlist</a></li>
-                        <li><a href="{{ route('account') }}">My Account</a></li>
+                        <li><a href="{{ route('wishlist') }}">{{ request()->routeIs('home') ? __('homepage.nav.wishlist', [], 'bn') : 'Wishlist' }}</a></li>
+                        <li><a href="{{ route('account') }}">{{ request()->routeIs('home') ? __('homepage.nav.account', [], 'bn') : 'My Account' }}</a></li>
                     </ul>
                 </div>
 
                 {{-- Customer care (admin-managed pages) --}}
                 <div class="footer-col">
-                    <h4>Customer Care</h4>
+                    <h4>{{ request()->routeIs('home') ? __('homepage.footer.customer_care', [], 'bn') : 'Customer Care' }}</h4>
                     <ul>
                         @foreach ($footerPages as $page)
                             <li><a href="{{ route('page', ['slug' => $page->name]) }}">{{ $page->name }}</a></li>
                         @endforeach
                         @if (setting('whatsapp'))
-                            <li><a href="https://wa.me/{{ setting('whatsapp') }}" target="_blank" rel="noopener">Contact Us</a></li>
+                            <li><a href="https://wa.me/{{ setting('whatsapp') }}" target="_blank" rel="noopener">{{ request()->routeIs('home') ? __('homepage.footer.contact', [], 'bn') : 'Contact Us' }}</a></li>
                         @endif
                     </ul>
                 </div>
 
                 {{-- Contact + newsletter --}}
                 <div class="footer-col">
-                    <h4>Get In Touch</h4>
+                    <h4>{{ request()->routeIs('home') ? __('homepage.footer.get_in_touch', [], 'bn') : 'Get In Touch' }}</h4>
                     <ul class="footer-contact-list">
                         @if (setting('SITE_INFO_PHONE'))
                             <li>
@@ -173,10 +180,10 @@
                             </li>
                         @endif
                     </ul>
-                    <h4 style="margin-bottom:14px;">Join The List</h4>
+                    <h4 style="margin-bottom:14px;">{{ request()->routeIs('home') ? __('homepage.footer.join_list', [], 'bn') : 'Join The List' }}</h4>
                     <div class="footer-newsletter">
-                        <input type="email" id="luxNewsletterInput" placeholder="Your email address">
-                        <button type="button" onclick="luxSubscribeNewsletter()">Join</button>
+                        <input type="email" id="luxNewsletterInput" placeholder="{{ request()->routeIs('home') ? __('homepage.footer.email_placeholder', [], 'bn') : 'Your email address' }}">
+                        <button type="button" onclick="luxSubscribeNewsletter()">{{ request()->routeIs('home') ? __('homepage.footer.join', [], 'bn') : 'Join' }}</button>
                     </div>
                     <div class="newsletter-msg" id="luxNewsletterMsg"></div>
                 </div>
@@ -186,9 +193,11 @@
 
     <div class="footer-bottom">
         <div class="footer-bottom-inner">
-            <span class="copyright">{{ setting('copy_right_text') ?: '© '.date('Y').' '.(setting('site_title') ?: 'Anas Luxy World').'. All Rights Reserved.' }}</span>
+            <span class="copyright">{{ setting('copy_right_text') ?: (request()->routeIs('home')
+                ? __('homepage.footer.copyright', ['year' => date('Y'), 'brand' => setting('site_title') ?: __('homepage.site_name', [], 'bn')], 'bn')
+                : '© '.date('Y').' '.(setting('site_title') ?: 'Anas Luxy World').'. All Rights Reserved.') }}</span>
             <div class="payment-badges">
-                <span>Cash on Delivery</span>
+                <span>{{ request()->routeIs('home') ? __('homepage.footer.cash_on_delivery', [], 'bn') : 'Cash on Delivery' }}</span>
                 @if (setting('bkash'))<span>bKash</span>@endif
                 @if (setting('nagad'))<span>Nagad</span>@endif
             </div>
@@ -212,7 +221,7 @@
 {{-- Global scroll-to-top: shown after scrolling down, on every page.
      Stacked above the WhatsApp button when that button is present. --}}
 <button type="button" class="lux-scroll-top{{ setting('whatsapp') ? ' stacked' : '' }}" id="luxScrollTopBtn"
-        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top">↑</button>
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="{{ request()->routeIs('home') ? __('homepage.nav.back_to_top', [], 'bn') : 'Back to top' }}">↑</button>
 
 @push('js')
 <script>
@@ -232,6 +241,7 @@ function luxSubscribeNewsletter() {
     const msg = document.getElementById('luxNewsletterMsg');
     const email = input.value.trim();
     if (!email || !email.includes('@')) { input.focus(); return; }
+    const homePage = @js(request()->routeIs('home'));
 
     const body = new FormData();
     body.append('_token', '{{ csrf_token() }}');
@@ -239,11 +249,11 @@ function luxSubscribeNewsletter() {
 
     fetch('{{ route('subscription') }}', { method: 'POST', body, headers: { 'Accept': 'application/json' } })
         .then(async r => {
-            if (!r.ok) throw new Error('Please enter a valid email address.');
+            if (!r.ok) throw new Error(homePage ? @js(__('homepage.footer.subscription_error', [], 'bn')) : 'Please enter a valid email address.');
             return r.json();
         })
         .then(() => {
-            msg.textContent = "Thanks — you're on the list!";
+            msg.textContent = homePage ? @js(__('homepage.footer.subscription_success', [], 'bn')) : "Thanks — you're on the list!";
             msg.className = 'newsletter-msg ok';
             msg.style.display = 'block';
             input.value = '';

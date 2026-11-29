@@ -38,12 +38,12 @@
                        
                         if(result[0].discount_price >0){
                              $('#nhide').show();
-                             $('#nprice').text('Discount Price :');
+                             $('#nprice').text('{{ request()->routeIs('home') ? __('homepage.card.discount_price', [], 'bn') : 'Discount Price' }} :');
                             $('span#item_price').text(' '+result[0].regular_price);
                             $('span#del_price').text(' '+result[0].discount_price);
                         }else{
                             $('#nhide').hide();
-                            $('#nprice').text('Regular Price :');
+                            $('#nprice').text('{{ request()->routeIs('home') ? __('homepage.card.regular_price', [], 'bn') : 'Regular Price' }} :');
                              $('span#del_price').text(' '+result[0].regular_price);
                         }
                         
@@ -57,7 +57,7 @@
                         });
 
                         sizes += '<div class="col-12 pl-0">';
-                        sizes += '<p><strong>Select Size:</strong></p>';
+                        sizes += '<p><strong>{{ request()->routeIs('home') ? __('homepage.card.select_size', [], 'bn') : 'Select Size:' }}</strong></p>';
                         sizes += '</div>';
                         $.each(result[0].sizes, function (key, size) {
                             sizes += '<div class="form-check col-2 col-sm-1">';
@@ -108,7 +108,7 @@
                         });
 
                         sizes += '<div class="col-12 pl-0">';
-                        sizes += '<p><strong>Select Size:</strong></p>';
+                        sizes += '<p><strong>{{ request()->routeIs('home') ? __('homepage.card.select_size', [], 'bn') : 'Select Size:' }}</strong></p>';
                         sizes += '</div>';
                         $.each(result[0].sizes, function (key, size) {
                             sizes += '<div class="form-check col-2 col-sm-1">';

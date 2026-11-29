@@ -249,6 +249,17 @@
             display: block;
         }
 
+        .main-header .action .cart-icon {
+            width: 24px;
+            height: 24px;
+            display: block;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         /* Enhanced Badges */
         .badge {
             position: absolute;
@@ -906,7 +917,7 @@
 
             {{-- Mobile: hamburger (opens the category sidebar) --}}
             <button type="button" class="hamburger mobile-only" data-open-mobile-sidebar
-                aria-label="Open menu" aria-expanded="false">
+                aria-label="{{ request()->routeIs('home') ? __('homepage.nav.open_menu', [], 'bn') : 'Open menu' }}" aria-expanded="false">
                 <span class="bars" aria-hidden="true">
                     <span class="b1"></span>
                     <span class="b2"></span>
@@ -916,7 +927,7 @@
 
             {{-- LEFT: Logo --}}
             <div class="hdr-left">
-                <a class="logo-link" href="{{ route('home') }}" aria-label="Go to homepage">
+                <a class="logo-link" href="{{ route('home') }}" aria-label="{{ request()->routeIs('home') ? __('homepage.nav.homepage', [], 'bn') : 'Go to homepage' }}">
                     <img src="{{ asset('uploads/setting/' . setting('logo')) }}"
                         alt="{{ setting('site_title') ?: 'Anas Luxy World' }}"
                         onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -938,22 +949,22 @@
             {{-- RIGHT: icons + hamburger (mobile-only, last) --}}
             <div class="hdr-right">
                 {{-- Search --}}
-                <button type="button" class="action" id="mobileSearchBtn" aria-label="Search">
-                    <img src="{{ asset('assets/frontend/images/search.png') }}" alt="Search"
+                <button type="button" class="action" id="mobileSearchBtn" aria-label="{{ request()->routeIs('home') ? __('homepage.nav.search', [], 'bn') : 'Search' }}">
+                    <img src="{{ asset('assets/frontend/images/search.png') }}" alt="{{ request()->routeIs('home') ? __('homepage.nav.search', [], 'bn') : 'Search' }}"
                         style="width:22px; height:22px; object-fit:contain;">
                 </button>
 
                 {{-- Account (desktop only) --}}
                 <a href="@auth{{ route('dashboard') }}@else{{ route('login') }} @endauth" class="action desktop-only"
-                    aria-label="Account">
-                    <img src="{{ asset('assets/frontend/images/user.png') }}" alt="Account"
+                    aria-label="{{ request()->routeIs('home') ? __('homepage.nav.account_label', [], 'bn') : 'Account' }}">
+                    <img src="{{ asset('assets/frontend/images/user.png') }}" alt="{{ request()->routeIs('home') ? __('homepage.nav.account_label', [], 'bn') : 'Account' }}"
                         style="width:22px; height:22px; object-fit:contain;">
                 </a>
 
                 {{-- Wishlist (desktop only; mobile keeps just the cart) --}}
                 @if (setting('wishlist_status', '1') !== '0')
-                    <a href="{{ route('wishlist') }}" class="action desktop-only" title="Wishlist" aria-label="Wishlist">
-                        <img src="{{ asset('assets/frontend/images/heart.png') }}" alt="Wishlist"
+                    <a href="{{ route('wishlist') }}" class="action desktop-only" title="{{ request()->routeIs('home') ? __('homepage.nav.wishlist', [], 'bn') : 'Wishlist' }}" aria-label="{{ request()->routeIs('home') ? __('homepage.nav.wishlist', [], 'bn') : 'Wishlist' }}">
+                        <img src="{{ asset('assets/frontend/images/heart.png') }}" alt="{{ request()->routeIs('home') ? __('homepage.nav.wishlist', [], 'bn') : 'Wishlist' }}"
                             style="width:22px; height:22px; object-fit:contain;">
                         <span class="badge" id="wishlistCount">{{ auth()->check() ? App\Models\wishlist::where('user_id', auth()->id())->count() : 0 }}</span>
                     </a>
@@ -961,8 +972,12 @@
 
 
                 {{-- Cart --}}
-                <a href="{{ route('cart') }}" class="action" title="Cart" aria-label="Cart">
-                    <img src="{{ asset('assets/frontend/images/cart-icon.png') }}" alt="Cart" style="width:24px;">
+                <a href="{{ route('cart') }}" class="action" title="{{ request()->routeIs('home') ? __('homepage.nav.cart', [], 'bn') : 'Cart' }}" aria-label="{{ request()->routeIs('home') ? __('homepage.nav.cart', [], 'bn') : 'Cart' }}">
+                    <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M2.5 3.5h2l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5l2-7.3H5.4" />
+                        <circle cx="9.5" cy="20" r="1.2" />
+                        <circle cx="18" cy="20" r="1.2" />
+                    </svg>
                     <span class="badge" id="cartCount">{{ Cart::count() }}</span>
                 </a>
             </div>
@@ -973,12 +988,12 @@
 
     {{-- Mobile search overlay (restored original design) --}}
     <div id="mobileSearchOverlay" class="mobile-search-overlay" aria-hidden="true" role="dialog"
-        aria-label="Mobile search" style="display:none;">
+        aria-label="{{ request()->routeIs('home') ? __('homepage.nav.search', [], 'bn') : 'Mobile search' }}" style="display:none;">
         <div class="mobile-search-panel" role="search"
             style="max-width:880px; margin:6vh auto 0; padding:18px; background:#fff; border-radius:10px; box-shadow:0 18px 40px rgba(2,6,23,0.2); position:relative;">
             <form action="{{ route('product.search') }}" method="GET" style="display:flex; width:100%;">
-                <input id="mobileSearchInput" name="search" type="search" placeholder="Search products..."
-                    aria-label="Search products" autofocus
+                <input id="mobileSearchInput" name="search" type="search" placeholder="{{ request()->routeIs('home') ? __('homepage.nav.search_products', [], 'bn') : 'Search products...' }}"
+                    aria-label="{{ request()->routeIs('home') ? __('homepage.nav.search_products', [], 'bn') : 'Search products' }}" autofocus
                     style="flex:1; padding:12px 14px; border-radius:8px; border:1px solid #e6e9ef;">
                 <button type="submit" aria-label="Search"
                     style="background:var(--bg-1, #2E6CB6); border-radius:12px; padding:12px 14px; border:none; margin-left:8px; color:#fff;">
@@ -986,7 +1001,7 @@
                 </button>
             </form>
 
-            <button id="mobileSearchClose" aria-label="Close search"
+            <button id="mobileSearchClose" aria-label="{{ request()->routeIs('home') ? __('homepage.nav.close_search', [], 'bn') : 'Close search' }}"
                 style="position:absolute; top:10px; right:10px; background:transparent; border:0; font-size:18px; color:#6b7280;">
                 <i class="fal fa-times"></i>
             </button>
@@ -997,7 +1012,7 @@
     <div class="cart-notification" id="cartNotification"
         style="display:none; position:fixed; bottom:18px; right:18px; background:#2e7d32; color:#fff; padding:10px 14px; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.18); z-index:14000;">
         <i class="fal fa-check-circle" style="margin-right:8px;"></i>
-        <span id="cartNotificationText">Item added to cart!</span>
+        <span id="cartNotificationText">{{ request()->routeIs('home') ? 'পণ্যটি কার্টে যোগ হয়েছে!' : 'Item added to cart!' }}</span>
     </div>
 
 

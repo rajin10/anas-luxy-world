@@ -1,4 +1,4 @@
-@props(['product', 'category' => null])
+@props(['product', 'category' => null, 'homeLocale' => false])
 
 @php
     // Resolve the primary product image (image column is a JSON array of filenames).
@@ -16,11 +16,49 @@
     $categoryName = $category
         ?? optional($product->categories->first())->name
         ?? 'Cozy Lighting';
+    $categorySlug = optional($product->categories->first())->slug;
+    $categoryTranslationKey = 'homepage.categories.' . $categorySlug;
+    $displayCategoryName = $homeLocale
+        && $categorySlug
+        && \Illuminate\Support\Facades\Lang::has($categoryTranslationKey, 'bn')
+            ? __($categoryTranslationKey, [], 'bn')
+            : $categoryName;
+
+    $productTranslationKey = 'homepage.products.' . $product->slug;
+    $displayTitle = $homeLocale
+        && \Illuminate\Support\Facades\Lang::has($productTranslationKey, 'bn')
+            ? __($productTranslationKey, [], 'bn')
+            : $product->title;
 
     // Dynamic rating from the product's reviews.
     $reviewCount = $product->reviews->count();
     $avgRating   = $reviewCount > 0 ? $product->reviews->sum('rating') / $reviewCount : 0;
     $fullStars   = (int) round($avgRating);
+    $toBengaliDigits = static fn ($value) => strtr((string) $value, [
+        '0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+        '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯',
+    ]);
+    $displayPrice = $homeLocale ? $toBengaliDigits(number_format($price)) : number_format($price);
+    $reviewLabel = $reviewCount > 0
+        ? ($homeLocale
+            ? $toBengaliDigits($reviewCount) . __('homepage.card.reviews_suffix', [], 'bn')
+            : $reviewCount . ' Review' . ($reviewCount > 1 ? 's' : ''))
+        : ($homeLocale ? __('homepage.card.no_reviews', [], 'bn') : 'No reviews');
+    $wishlistLabel = $homeLocale ? __('homepage.card.wishlist', [], 'bn') : 'Save to Wishlist';
+    $addToCartLabel = $homeLocale ? __('homepage.card.add_to_cart', [], 'bn') : 'Add to Cart';
+    $wishlistCopy = $homeLocale
+        ? [
+            'title' => __('homepage.card.wishlist_title', [], 'bn'),
+            'notice' => __('homepage.card.notice', [], 'bn'),
+            'login' => __('homepage.card.login_required', [], 'bn'),
+            'added' => __('homepage.card.wishlist_added', [], 'bn'),
+        ]
+        : [
+            'title' => 'Wishlist',
+            'notice' => 'Notice',
+            'login' => 'Please log in to save items to your wishlist.',
+            'added' => 'Added to your wishlist',
+        ];
 
     // Dynamic colour variants from the color_product pivot.
     $colors      = $product->colors;
@@ -273,7 +311,7 @@
 <div class="lux-product-card">
     <div class="lux-product-thumb">
         <a href="{{ url('product/' . $product->slug) }}">
-            <img src="{{ $mainImage }}" alt="{{ $product->title }}" loading="lazy"
+            <img src="{{ $mainImage }}" alt="{{ $displayTitle }}" loading="lazy"
                  data-main="{{ $mainImage }}" data-current="{{ $mainImage }}">
             @if ($peekImage && $peekImage !== $mainImage)
                 <img class="lux-peek-img" src="{{ $peekImage }}" alt="" aria-hidden="true" loading="lazy">
@@ -284,9 +322,9 @@
     <div class="lux-product-info">
         <div class="lux-info-top-row">
             <div style="min-width:0;flex:1;">
-                <span class="lux-category-label">{{ $categoryName }}</span>
+                <span class="lux-category-label">{{ $displayCategoryName }}</span>
                 <h2 class="lux-product-name">
-                    <a href="{{ url('product/' . $product->slug) }}">{{ $product->title }}</a>
+                    <a href="{{ url('product/' . $product->slug) }}">{{ $displayTitle }}</a>
                 </h2>
             </div>
 
@@ -295,8 +333,8 @@
                       data-login="{{ route('login') }}">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->slug }}">
-                    <button type="submit" class="lux-wishlist-btn" aria-label="Save to Wishlist">
-                        Save to Wishlist ♡
+                    <button type="submit" class="lux-wishlist-btn" aria-label="{{ $wishlistLabel }}">
+                        {{ $wishlistLabel }} ♡
                     </button>
                 </form>
             @endif
@@ -306,7 +344,7 @@
             <div>
                 <span class="lux-rating">{{ str_repeat('★', $fullStars) }}{{ str_repeat('☆', 5 - $fullStars) }}</span>
                 <span class="lux-rating-count">
-                    {{ $reviewCount > 0 ? $reviewCount . ' Review' . ($reviewCount > 1 ? 's' : '') : 'No reviews' }}
+                    {{ $reviewLabel }}
                 </span>
             </div>
 
@@ -331,7 +369,7 @@
         </div>
 
         <div class="lux-purchase-row">
-            <p class="lux-product-price">৳ {{ number_format($price) }}</p>
+            <p class="lux-product-price">৳ {{ $displayPrice }}</p>
 
             <form id="lux-cart-form-{{ $product->id }}" action="{{ route('add.cart') }}" method="POST">
                 @csrf
@@ -339,7 +377,7 @@
                 <input type="hidden" name="qty" value="1">
                 <button type="button" class="lux-add-to-cart ajax-lux-cart-btn"
                         data-form-id="lux-cart-form-{{ $product->id }}">
-                    Add to Cart
+                {{ $addToCartLabel }}
                 </button>
             </form>
         </div>
@@ -355,6 +393,9 @@
 @pushOnce('js')
 <script>
 (function () {
+    var wishlistCopy = @js($wishlistCopy);
+    var homeLocale = @js($homeLocale);
+
     // Colour swatch → switch the card image to that colour's variation photo.
     function selectSwatch(sw) {
         var card = sw.closest('.lux-product-card');
@@ -425,7 +466,7 @@
     function luxWishToast(msg, type) {
         if (window.jQuery && jQuery.toast) {
             jQuery.toast({
-                heading: type === 'success' ? 'Wishlist' : 'Notice',
+                heading: type === 'success' ? wishlistCopy.title : wishlistCopy.notice,
                 text: msg,
                 icon: type === 'success' ? 'success' : 'warning',
                 position: 'top-right',
@@ -454,7 +495,7 @@
         })
         .then(function (r) {
             if (r.status === 401 || r.status === 419) {
-                luxWishToast('Please log in to save items to your wishlist.', 'warning');
+                luxWishToast(wishlistCopy.login, 'warning');
                 setTimeout(function () { window.location = form.getAttribute('data-login') || '/login'; }, 900);
                 return null;
             }
@@ -468,7 +509,7 @@
                     el.textContent = data.count;
                 });
             }
-            luxWishToast(data.message || 'Added to your wishlist', 'success');
+            luxWishToast(homeLocale ? wishlistCopy.added : (data.message || wishlistCopy.added), 'success');
         })
         .catch(function () { if (btn) btn.disabled = false; });
     });

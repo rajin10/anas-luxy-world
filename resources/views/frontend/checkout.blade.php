@@ -14,7 +14,7 @@
     @endif
 
 @else
-    @if (setting('GUEST_CHECKOUT') == 0)
+    @if ((string) setting('GUEST_CHECKOUT', '1') === '0')
         @php
             header("refresh:0;url=" . route('login'));
             exit;
