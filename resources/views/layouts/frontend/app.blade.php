@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ request()->routeIs('home') ? 'bn' : app()->getLocale() }}">
+<html lang="{{ request()->routeIs('home', 'landing.ghee', 'landing.honey') ? 'bn' : app()->getLocale() }}">
 
 <head>
     @include('layouts.frontend.partials.meta')
@@ -214,7 +214,7 @@
 
 </head>
 
-<body class="{{ request()->routeIs('home') ? 'home-page' : '' }}">
+<body class="{{ request()->routeIs('home') ? 'home-page' : '' }} {{ request()->routeIs('landing.ghee', 'landing.honey') ? 'landing-page' : '' }}">
     <div id="cart-container" style="display: none"></div>
 
     {{-- Remove previous in-body .container override; we have scoped CSS above --}}

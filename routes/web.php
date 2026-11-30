@@ -15,6 +15,7 @@ use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\IncompleteLeadController;
 use App\Http\Controllers\Frontend\OrderController;
 use App\Http\Controllers\Frontend\ProductController;
+use App\Http\Controllers\Frontend\ProductLandingController;
 use App\Http\Controllers\Frontend\ProductReviewController;
 use App\Http\Controllers\Frontend\SitemapController;
 use App\Http\Controllers\Frontend\VendorController;
@@ -101,6 +102,13 @@ Route::get('campaing/product/info/{slug}', [ProductController::class, 'productIn
 Route::get('product/filter', [ProductController::class, 'productFilter'])->name('product.filter');
 Route::get('product/search', [ProductController::class, 'productSearch'])->name('product.search');
 Route::POst('product/advance-search/', [ProductController::class, 'advanceSearch'])->name('product.advance-search');
+
+Route::get('landing/ghee', [ProductLandingController::class, 'ghee'])->name('landing.ghee');
+Route::get('landing/honey', [ProductLandingController::class, 'honey'])->name('landing.honey');
+Route::post('landing/{product}/order', [OrderController::class, 'storeLandingOrder'])
+    ->whereIn('product', ['ghee', 'honey'])
+    ->middleware('throttle:10,1')
+    ->name('landing.order');
 
 Route::get('product/{slug}', [ProductController::class, 'productDetails'])->name('product.details');
 Route::post('product/{product}/review', [ProductReviewController::class, 'store'])->name('product.review.store');

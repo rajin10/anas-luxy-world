@@ -110,6 +110,7 @@
     };
 
     document.addEventListener("DOMContentLoaded", () => {
+        if (!input) return;
         let aw = new animationWorker(input, texts).start();
         input.addEventListener("focus", e => aw.stop());
         input.addEventListener("blur", e => {
