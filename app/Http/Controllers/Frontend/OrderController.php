@@ -17,8 +17,10 @@ use App\Services\RewardCoupon;
 use App\Services\ShippingCharge;
 use App\Services\Tracking\TrackingEvents;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -138,6 +140,76 @@ class OrderController extends Controller
         Session::forget('coupon');
 
         return view('frontend.order_success', ['data' => $this->successData($order)]);
+    }
+
+    public function storeLandingOrder(Request $request, string $productType)
+    {
+        $productSlugs = [
+            'ghee' => 'gaowa-ghi-500g',
+            'honey' => 'khati-modhu-500g',
+        ];
+        abort_unless(isset($productSlugs[$productType]), 404);
+
+        $request->validate([
+            'first_name' => 'required|string|max:100',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:255',
+            'district' => 'required|string|max:100',
+            'variant' => 'required|string|max:80',
+        ]);
+
+        $product = Product::where('slug', $productSlugs[$productType])
+            ->where('status', true)
+            ->firstOrFail();
+
+        $variant = DB::table('color_product')
+            ->join('colors', 'colors.id', '=', 'color_product.color_id')
+            ->where('color_product.product_id', $product->id)
+            ->where('colors.slug', $request->variant)
+            ->where('colors.status', true)
+            ->select('colors.name', 'color_product.color_id', 'color_product.price', 'color_product.qnty')
+            ->first();
+
+        if (! $variant) {
+            throw ValidationException::withMessages([
+                'variant' => 'অনুগ্রহ করে প্যাকের মাপ নির্বাচন করুন।',
+            ]);
+        }
+
+        if ((int) $variant->qnty < 1) {
+            throw ValidationException::withMessages([
+                'variant' => 'এই প্যাকের মাপটি আপাতত স্টকে নেই।',
+            ]);
+        }
+
+        if (! is_numeric($variant->price) || (float) $variant->price <= 0) {
+            throw ValidationException::withMessages([
+                'variant' => 'এই প্যাকের দাম বর্তমানে অর্ডার করা যাচ্ছে না।',
+            ]);
+        }
+
+        $item = (object) [
+            'id' => $product->id,
+            'name' => $product->title,
+            'qty' => 1,
+            'price' => (float) $variant->price,
+            'subtotal' => (float) $variant->price,
+            'options' => (object) [
+                'color' => '',
+                'size' => $variant->name,
+            ],
+        ];
+
+        $request->merge(['payment_method' => 'Cash on Delivery']);
+        $order = $this->createOrder(
+            $request,
+            Auth::id() ?: null,
+            'landing',
+            collect([$item]),
+            false
+        );
+
+        return view('frontend.landing-products.success', compact('order'));
     }
 
     // ─── Order List & Invoice ───────────────────────────────────────────────
@@ -487,11 +559,16 @@ class OrderController extends Controller
         }
     }
 
-    private function createOrder(Request $request, ?int $userId, string $cartType): Order
-    {
+    private function createOrder(
+        Request $request,
+        ?int $userId,
+        string $cartType,
+        ?Collection $cartItems = null,
+        bool $applySessionAdjustments = true
+    ): Order {
         $this->ensurePhoneVerified($request->phone);
 
-        $cartItems = Cart::content();
+        $cartItems = $cartItems ?? Cart::content();
         $stotal = 0;
         $sellerIds = [];
 
@@ -519,13 +596,13 @@ class OrderController extends Controller
         $discount = 0.0;
         $couponCode = null;
 
-        if (Session::has('coupon')) {
+        if ($applySessionAdjustments && Session::has('coupon')) {
             $coupon = Session::get('coupon');
             $discount = (float) ($coupon['discount'] ?? 0);
             $couponCode = $coupon['code'] ?? null;
         }
 
-        $giftWrap = (bool) Session::get('gift_wrap', false);
+        $giftWrap = $applySessionAdjustments && (bool) Session::get('gift_wrap', false);
         $giftWrapFee = $giftWrap ? (float) config('shop.gift_wrap_fee') : 0.0;
 
         $total = max(0.0, $stotal + $shippingCharge + $giftWrapFee - $discount);
@@ -583,7 +660,9 @@ class OrderController extends Controller
             ]);
         }
 
-        Session::forget('gift_wrap');
+        if ($applySessionAdjustments) {
+            Session::forget('gift_wrap');
+        }
 
         OrderSms::send($order);
         RewardCoupon::forPurchase($userId);
