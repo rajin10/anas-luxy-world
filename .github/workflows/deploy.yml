@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      seed_flyer_catalog:
+        description: Back up production SQLite, then seed the flyer catalog
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -22,6 +28,7 @@ jobs:
       SSH_PORT: ${{ secrets.SSH_PORT }}
       DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SEED_FLYER_CATALOG: ${{ inputs.seed_flyer_catalog }}
 
     steps:
       - name: Check out source
@@ -123,4 +130,4 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=20 \
             "$SSH_USER@$SSH_HOST" \
-            "cd '$DEPLOY_PATH' && bash scripts/deploy.sh"
+            "cd '$DEPLOY_PATH' && SEED_FLYER_CATALOG='$SEED_FLYER_CATALOG' bash scripts/deploy.sh"
