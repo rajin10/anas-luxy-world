@@ -1,7 +1,8 @@
 # Hostinger deployment
 
-The GitHub Actions workflow deploys `main` to `rajin.deshmaya.com`. It does not run seeders and
-never uploads or replaces the SQLite database on routine deployments.
+The GitHub Actions workflow deploys `main` to `rajin.deshmaya.com`. Routine deployments never run
+seeders or upload/replace the SQLite database. An explicitly selected one-time workflow dispatch
+can back up the production SQLite database and run only the flyer catalog seeder.
 
 ## One-time Hostinger setup
 
@@ -41,7 +42,14 @@ never uploads or replaces the SQLite database on routine deployments.
   code sync. Existing uploads are never deleted; newly versioned upload assets are copied only
   when the destination filename does not already exist.
 - The remote script checks that the SQLite database exists outside `public_html`, then runs
-  pending migrations. It never runs `db:seed`, `migrate:fresh`, or a database restore.
+  pending migrations. Routine deployments never run `db:seed`, `migrate:fresh`, or a database
+  restore.
+- Only for the approved flyer catalog rollout, manually dispatch the workflow on `main` with
+  `seed_flyer_catalog` enabled. The script first creates a mode-600, integrity-checked SQLite
+  backup beside the database, then applies migrations and runs only
+  `Database\Seeders\FlyerProductsSeeder`. The input defaults to false; do not enable it for routine
+  deployments. The seeder requires the `local-demo-store` vendor account and creates the four
+  ghee/honey variants with zero stock.
 - If an existing Hostinger database or upload directory is present, inspect and back it up before
   deployment. The one-time SQLite uploader intentionally stops if its destination already exists.
 

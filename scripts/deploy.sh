@@ -52,6 +52,12 @@ if [[ "$DB_PATH" != /* || "$DB_PATH" == "$APP_ROOT"/* ]]; then
     exit 1
 fi
 
+SEED_FLYER_CATALOG="${SEED_FLYER_CATALOG:-false}"
+if [[ "$SEED_FLYER_CATALOG" != "true" && "$SEED_FLYER_CATALOG" != "false" ]]; then
+    echo "[deploy] SEED_FLYER_CATALOG must be true or false." >&2
+    exit 1
+fi
+
 if [[ ! -s "$DB_PATH" ]]; then
     echo "[deploy] The preserved SQLite database file is missing or empty." >&2
     exit 1
@@ -88,8 +94,29 @@ mkdir -p storage/framework/cache/data storage/framework/sessions storage/framewo
 echo "[deploy] Installing PHP dependencies..."
 "$PHP" "$COMPOSER" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
-echo "[deploy] Applying non-destructive pending migrations (no seeders run)..."
+if [[ "$SEED_FLYER_CATALOG" == "true" ]]; then
+    BACKUP_PATH="${DB_PATH}.pre-flyer-catalog-$(date -u +%Y%m%dT%H%M%SZ).bak"
+    if [[ -e "$BACKUP_PATH" ]]; then
+        echo "[deploy] Refusing to overwrite an existing catalog backup." >&2
+        exit 1
+    fi
+
+    echo "[deploy] Creating a consistent production SQLite backup..."
+    (
+        umask 077
+        "$PHP" -r '$pdo = new PDO("sqlite:".$argv[1]); $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $pdo->exec("VACUUM INTO ".$pdo->quote($argv[2]));' "$DB_PATH" "$BACKUP_PATH"
+    )
+    chmod 600 "$BACKUP_PATH"
+    "$PHP" -r '$pdo = new PDO("sqlite:".$argv[1]); $result = $pdo->query("PRAGMA integrity_check")->fetchColumn(); if ($result !== "ok") { fwrite(STDERR, "SQLite backup integrity check failed.\n"); exit(1); }' "$BACKUP_PATH"
+fi
+
+echo "[deploy] Applying non-destructive pending migrations..."
 "$PHP" artisan migrate --force
+
+if [[ "$SEED_FLYER_CATALOG" == "true" ]]; then
+    echo "[deploy] Backup verified; seeding the approved flyer catalog..."
+    "$PHP" artisan db:seed --class='Database\Seeders\FlyerProductsSeeder' --force
+fi
 
 echo "[deploy] Refreshing Laravel caches..."
 "$PHP" artisan config:clear
