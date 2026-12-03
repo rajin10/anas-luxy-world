@@ -39,5 +39,5 @@ it('filters to only manual invoices', function () {
 });
 
 it('redirects guests away from the invoices page', function () {
-    $this->get(route('admin.invoices.index'))->assertRedirect(route('login'));
+    $this->get(route('admin.invoices.index'))->assertRedirect(route('adminLogin'));
 });

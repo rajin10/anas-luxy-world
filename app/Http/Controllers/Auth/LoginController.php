@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Session;
 use Throwable;
@@ -31,20 +31,13 @@ class LoginController extends Controller
     use AuthenticatesUsers;
 
     /**
-     * Where to redirect an admin after a successful login / OTP confirmation.
-     *
-     * @var string
-     */
-    protected $redirectAdmin = '/admin/dashboard';
-
-    /**
      * Create a new controller instance.
      *
      * @return void
      */
     public function __construct()
     {
-        $this->middleware('guest')->except('logout');
+        $this->middleware('guest')->except(['logout', 'superLogin']);
     }
 
     /**
@@ -205,72 +198,36 @@ class LoginController extends Controller
 
     public function superLogin(Request $request)
     {
-        $input = $request->all();
-
-        $this->validate($request, [
-            'username' => 'required',
-            'password' => 'required',
+        $credentials = $request->validate([
+            'username' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
         ]);
 
-        if (auth()->attempt(['phone' => $input['username'], 'password' => $input['password']])) {
-            if (Auth::user()->role_id == 1) {
-                return Redirect::to('/admin/dashboard');
-            } else {
-                notify()->error('Phone and password not match.', 'Wrong');
+        $identifier = $credentials['username'];
+        $user = User::query()
+            ->where(function ($query) use ($identifier) {
+                $query->where('phone', $identifier)
+                    ->orWhere('username', $identifier)
+                    ->orWhereRaw('LOWER(email) = ?', [strtolower($identifier)]);
+            })
+            ->first();
 
-                return back();
-            }
-
-        } elseif (auth()->attempt(['username' => $input['username'], 'password' => $input['password']])) {
-            if (Auth::user()->role_id == 1) {
-                return Redirect::to('/admin/dashboard');
-            } else {
-                notify()->error('Username and password not match.', 'Wrong');
-
-                return back();
-            }
-
-        } else {
-            notify()->error('Username and password not match.', 'Wrong');
-
-            return back();
-        }
-    }
-
-    public function superLoginconfirm(Request $request)
-    {
-        $otp = Session::get('spotpres');
-        $user = Session::get('spuser');
-        $pass = Session::get('sppass');
-        if ($request['otp'] != '1021417') {
-            notify()->error('Wrong Otp', 'Wrong');
-
-            return view('auth.admin-otp');
-        }
-        if (auth()->attempt(['phone' => $user, 'password' => $pass])) {
-            if (Auth::user()->role_id == 1) {
-                return redirect()->intended($this->redirectAdmin);
-            } else {
-                notify()->error('Phone and password not match.', 'Wrong');
-
-                return back();
-            }
-
-        } elseif (auth()->attempt(['username' => $user, 'password' => $pass])) {
-            if (Auth::user()->role_id == 1) {
-                return redirect()->intended($this->redirectAdmin);
-            } else {
-                notify()->error('Username and password not match.', 'Wrong');
-
-                return view('auth.admin-otp');
-            }
-
-        } else {
-            notify()->error('Username and password not match.', 'Wrong');
-
-            return view('auth.admin-otp');
+        if (
+            ! $user ||
+            ! $user->isAdmin() ||
+            ! $user->status ||
+            ! $user->is_approved ||
+            ! Hash::check($credentials['password'], $user->password)
+        ) {
+            return back()
+                ->withErrors(['username' => 'The provided credentials are invalid.'])
+                ->onlyInput('username');
         }
 
+        Auth::guard('web')->login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        return redirect()->intended('/admin/dashboard');
     }
 
     public function handleFacebookCallback()

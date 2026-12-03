@@ -36,7 +36,7 @@ it('shows the wishlist admin page with the most-wishlisted products', function (
 });
 
 it('redirects guests from the wishlist admin page', function () {
-    $this->get(route('admin.wishlist.index'))->assertRedirect(route('login'));
+    $this->get(route('admin.wishlist.index'))->assertRedirect(route('adminLogin'));
 });
 
 it('saves the wishlist enable/disable toggle', function () {

@@ -1,6 +1,6 @@
 @extends('layouts.frontend.app')
 
-@section('title', 'Shopping Now')
+@section('title', 'Admin Login')
 
 @section('content')
     <style>
@@ -27,9 +27,10 @@
             <div class="form form2">
                 <h4 class="text-[#002f5f] text-left py-[10px] px-0"><b>Sign in </b></h4>
                 <div class="form-group">
-                    <label>Username or Phone<sup class="text-[red]">*</sup></label>
+                    <label>Email, username, or phone<sup class="text-[red]">*</sup></label>
                     <input type="text" name="username" id="username"
-                        class="form-control @error('username') is-in-valid @enderror" required />
+                        value="{{ old('username') }}" autocomplete="username"
+                        class="form-control @error('username') is-invalid @enderror" required />
                     @error('username')
                         <span class="invalid-feedback" role="alert">{{ $message }}</span>
                     @enderror
@@ -37,7 +38,8 @@
                 <div class="form-group">
                     <label>Password <sup class="text-[red]">*</sup></label>
                     <input type="password" name="password" id="password"
-                        class="form-control @error('password') is-in-valid @enderror" required />
+                        autocomplete="current-password"
+                        class="form-control @error('password') is-invalid @enderror" required />
                     @error('password')
                         <span class="invalid-feedback" role="alert">{{ $message }}</span>
                     @enderror

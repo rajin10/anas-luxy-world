@@ -14,7 +14,7 @@ it('shows the mobile menu admin page to an admin', function () {
 });
 
 it('redirects guests from the mobile menu admin page', function () {
-    $this->get(route('admin.mobile-menu.index'))->assertRedirect(route('login'));
+    $this->get(route('admin.mobile-menu.index'))->assertRedirect(route('adminLogin'));
 });
 
 it('saves links, curated categories and socials', function () {

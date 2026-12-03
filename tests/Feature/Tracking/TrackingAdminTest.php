@@ -21,7 +21,7 @@ beforeEach(function () {
 // ─── Access control ─────────────────────────────────────────────────────────
 
 it('blocks guests from the tracking panel', function () {
-    $this->get('/admin/setting/tracking')->assertRedirect(route('login'));
+    $this->get('/admin/setting/tracking')->assertRedirect(route('adminLogin'));
 });
 
 it('blocks a non-admin user from the tracking panel', function () {
@@ -29,14 +29,14 @@ it('blocks a non-admin user from the tracking panel', function () {
     // role_id 3 = User. The panel holds ad credentials; a customer must not reach it.
     $customer = User::factory()->create(['role_id' => 3]);
 
-    $this->actingAs($customer)->get('/admin/setting/tracking')->assertRedirect(route('login'));
+    $this->actingAs($customer)->get('/admin/setting/tracking')->assertRedirect(route('adminLogin'));
 });
 
 it('blocks a vendor from the tracking panel', function () {
     seedRoles();
     $vendor = User::factory()->create(['role_id' => 2]);
 
-    $this->actingAs($vendor)->get('/admin/setting/tracking')->assertRedirect(route('login'));
+    $this->actingAs($vendor)->get('/admin/setting/tracking')->assertRedirect(route('adminLogin'));
 });
 
 it('allows an admin into the tracking panel', function () {
@@ -49,7 +49,7 @@ it('blocks a non-admin from saving tracking settings', function () {
 
     $this->actingAs($customer)
         ->put('/admin/setting/tracking', ['meta_pixel_id' => '1234567890'])
-        ->assertRedirect(route('login'));
+        ->assertRedirect(route('adminLogin'));
 
     expect(TrackingSetting::query()->first()?->meta_pixel_id)->not->toBe('1234567890');
 });
@@ -58,7 +58,7 @@ it('blocks a non-admin from running a connection test', function () {
     seedRoles();
     $customer = User::factory()->create(['role_id' => 3]);
 
-    $this->actingAs($customer)->post('/admin/setting/tracking/test/meta')->assertRedirect(route('login'));
+    $this->actingAs($customer)->post('/admin/setting/tracking/test/meta')->assertRedirect(route('adminLogin'));
 });
 
 // ─── Secrets ────────────────────────────────────────────────────────────────

@@ -83,8 +83,6 @@ Route::post('user/register', [RegisterController::class, 'register'])->name('reg
 Route::get('user/otp', [RegisterController::class, 'sendotp'])->name('register.otp');
 Route::get('/recover-ac/mobile', [AccountController::class, 'pasmRecover'])->name('password.recover.mobile');
 Route::Post('password/reset', [AccountController::class, 'pasm'])->name('password.send');
-Route::Post('zt_admin.zishan/login/confirm', [LoginController::class, 'superLoginconfirm'])->name('super.login.confirm');
-
 Route::get('vendors', [VendorController::class, 'showAllVendors'])->name('vendors');
 Route::get('vendor/{slug}', [VendorController::class, 'index'])->name('vendor');
 Route::get('brand/{slug}', [ProductController::class, 'showProductByBrand'])->name('brand.product');

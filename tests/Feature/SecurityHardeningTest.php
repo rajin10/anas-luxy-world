@@ -17,5 +17,5 @@ it('rejects a non-image contact upload (blocks upload-to-webroot RCE)', function
 it('blocks guests from the send-notification blast endpoint', function () {
     $response = $this->post('/send-notification', ['title' => 'x', 'body' => 'y']);
 
-    $response->assertRedirect(route('login'));
+    $response->assertRedirect(route('adminLogin'));
 });

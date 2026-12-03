@@ -1,5 +1,8 @@
 # Eureka — Next Tasks (prioritized)
 
+- [x] **Admin login.** Active, approved Admin users can sign in with email, username, or phone;
+  admin routes redirect guests to the dedicated login form.
+
 _Derived from the 2026-07-05 full review. See `docs/PROJECT_STATUS.md` for evidence and
 `docs/CODE_REVIEW.md` for security detail. Ordered by impact; check off as completed._
 

@@ -1,14 +1,12 @@
 <?php
 
 use App\Models\Slider;
-use Database\Seeders\AdminSeeder;
 use Database\Seeders\CatalogSeeder;
 use Database\Seeders\ContentSeeder;
 use Database\Seeders\RoleSeeder;
 
 beforeEach(function () {
     $this->seed(RoleSeeder::class);
-    $this->seed(AdminSeeder::class);
     $this->seed(CatalogSeeder::class);
 });
 
